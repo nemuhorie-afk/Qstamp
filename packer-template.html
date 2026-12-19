@@ -22,7 +22,7 @@ footer{justify-content:space-between;font-size:13px;color:#687689}.note{font-siz
 </head>
 <body>
 <main>
-<header><b>Q</b> Qstamp 2.7 <span>仅在本机处理</span></header>
+<header><b>Q</b> Qstamp 2.8 <span>仅在本机处理</span></header>
 <h1>把表情和设置带到新电脑</h1>
 <p>先从托盘退出 Qstamp，关闭管理页。选择原目录后即可生成完整的个人 ZIP。</p>
 <section>
@@ -44,7 +44,7 @@ const from64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 const selfBytes=()=>enc.encode(dec.decode(from64(bundle.template)).replace('__BUN'+'DLE__',()=>JSON.stringify(bundle)));
 function need(ok,msg){if(!ok)throw Error(msg)}
 function say(msg,style=''){$('status').className=style;$('status').textContent=msg}
-const prefsList=[['Qstamp.hotkey.txt','快捷键'],['Qstamp.keep-window.txt','选图后保留窗口'],['Qstamp.display.txt','显示偏好'],['TrayIcon/tray.png','托盘图标']];
+const prefsList=[['Qstamp.hotkey.txt','快捷键'],['Qstamp.keep-window.txt','选图后保留窗口'],['Qstamp.display.txt','显示偏好'],['Qstamp.window-size.txt','窗口大小'],['TrayIcon/tray.png','托盘图标']];
 async function maybe(dir,name,folder=false){
  if(!dir)return null;
  try{return folder?await dir.getDirectoryHandle(name):await (await dir.getFileHandle(name)).getFile()}

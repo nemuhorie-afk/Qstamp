@@ -5,7 +5,7 @@ from pathlib import Path
 from zipfile import ZipFile, ZIP_DEFLATED
 
 ROOT = Path(__file__).resolve().parent
-FILES = ("Start.cmd", "Panel-2.7.cs", "Qstamp-2.7.html", "使用说明.txt")
+FILES = ("Start.cmd", "Panel-2.8.cs", "Qstamp-2.8.html", "使用说明.txt")
 
 
 def encode(data):
@@ -22,7 +22,7 @@ def build():
     content = json.dumps(bundle, ensure_ascii=False, separators=(",", ":"))
     payload["MakePortable.html"] = template.replace("__BUNDLE__", content).encode("utf-8")
     (ROOT / "MakePortable.html").write_bytes(payload["MakePortable.html"])
-    output = ROOT / "Qstamp-2.7-Portable.zip"
+    output = ROOT / "Qstamp-2.8-Portable.zip"
     with ZipFile(output, "w", ZIP_DEFLATED) as archive:
         for name, data in payload.items():
             archive.writestr("Qstamp-Portable/" + name, data)

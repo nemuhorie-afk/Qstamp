@@ -2,9 +2,11 @@
 
 Windows 上的便携表情管理器。把旧版 QQ 导出的 `.eif` 表情包整理到本地，用快捷键在聊天时搜索、选图和粘贴。
 
-**[下载 v2.7 便携版](https://github.com/nemuhorie-afk/Qstamp/releases/download/v2.7/Qstamp-2.7-Portable.zip)** · [完整使用说明](使用说明.txt)
+**[下载 v2.8 完整便携包](https://github.com/nemuhorie-afk/Qstamp/releases/download/v2.8/Qstamp-2.8-Portable.zip)** · [v2.7 升级包](https://github.com/nemuhorie-afk/Qstamp/releases/download/v2.8/Qstamp-2.8-Update.zip) · [更新记录](CHANGELOG.md) · [完整使用说明](使用说明.txt)
 
-任何人均可免费下载和使用 Qstamp v2.7 便携版。
+任何人均可免费下载和使用 Qstamp v2.8 便携版。
+
+**从 v2.7 升级**　关闭管理页并从托盘退出程序。将升级包解压到原程序目录，双击 `StartPanel-2.8.cmd`。原来的 `Start.cmd` 仍启动 v2.7。需要制作新版个人包时，使用 `MakePortable-2.8.html`。
 
 ## 作者说明
 
@@ -15,14 +17,18 @@ Windows 上的便携表情管理器。把旧版 QQ 导出的 `.eif` 表情包整
 - **[nemuhorie-afk](https://github.com/nemuhorie-afk)** — 提出需求、设计使用流程，在 Windows 上实测并反馈问题，负责项目发布。
 - **ChatGPT（Codex）** — AI 编程助手，负责程序设计与代码实现、协助排查问题、编写文档和打包。
 
-## 快速开始
+## 首次使用
 
 1. 完整解压便携版 ZIP 到可写文件夹，双击 `Start.cmd`。首次启动在本机编译面板并创建空的 `Library`。
-2. 点击「管理」，或用桌面版 Edge / Chrome 打开 `Qstamp-2.7.html`。点击「打开表情库」，选中刚创建的 `Library`，允许读写。
+2. 点击「管理」，或用桌面版 Edge / Chrome 打开 `Qstamp-2.8.html`。点击「打开表情库」，选中刚创建的 `Library`，允许读写。
 3. 导入 EIF、图片或整个文件夹。每个 EIF 默认按文件名分组，按图片内容去重。一张图可以加入多个分组。
 4. 点一下聊天输入框，按 **Alt + E** 呼出快速选图面板。点击表情默认复制，勾选「粘贴到原窗口」后尝试粘贴到草稿，发送由你手动确认。
 
-需要 Windows 10 / 11、.NET Framework 4.8 及其 C# 编译器。面板为 2.7 版，配套离线管理页为 2.7 版。管理页也可单独使用。
+需要 Windows 10 / 11、.NET Framework 4.8 及其 C# 编译器。面板为 2.8 版，配套离线管理页为 2.8 版。管理页也可单独使用。
+
+## 窗口大小
+
+可拖动边框、四角或最大化。默认 6 × 4，每页 24 张。窗口增大时按空间增加行列，最小 3 × 2。标题栏会显示当前布局和每页容量。手动调整的大小会自动保存，托盘右键可恢复默认大小。
 
 ## 日常操作
 
@@ -39,7 +45,7 @@ Windows 上的便携表情管理器。把旧版 QQ 导出的 `.eif` 表情包整
 
 ## 迁移到另一台电脑
 
-- **已有旧版**　退出面板并关闭管理页，用 Edge 或 Chrome 打开 `MakePortable.html`，选择原程序目录。库在别处时点「另选表情库」。核对数量后保存个人便携包。
+- **已有旧版**　退出面板并关闭管理页，用 Edge 或 Chrome 打开新版打包页（完整便携包用 `MakePortable.html`，升级包用 `MakePortable-2.8.html`），选择原程序目录。库在别处时点「另选表情库」。核对数量后保存个人便携包。
 - **已在使用便携版**　退出程序后复制整个文件夹即可。若用「换库」选过外部库，请单独复制该库或通过打包页指定它。
 - **备份**　管理页的「备份 ZIP」只保存表情库。个人便携包还包含程序、快捷键、显示偏好和托盘图标。迁移是一次复制，后续改动不会自动同步。
 
@@ -51,6 +57,6 @@ Qstamp 是独立的本地工具，无需提供聊天账号或修改客户端。�
 
 ## 从源码运行
 
-下载或克隆本仓库，在仓库根目录运行 `Start.cmd`。若修改了 C# 源码，请先退出面板并移走旧的 `QstampPanel-2.7.exe`，再次运行启动器完成编译。
+下载或克隆本仓库，在仓库根目录运行 `Start.cmd`。若修改了 C# 源码，请先退出面板并移走旧的 `QstampPanel-2.8.exe`，再次运行启动器完成编译。
 
 维护者修改面板、管理页、启动脚本、说明或打包页模板后，运行 `python build.py` 重新生成 `MakePortable.html` 和干净的便携版 ZIP。构建只打包指定文件，不读取用户表情库。
