@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Qstamp · 个人便携包</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5fa;color:#192945;font:15px/1.65 "Microsoft YaHei UI",system-ui,sans-serif}
+main{max-width:770px;margin:clamp(24px,6vh,74px) auto;padding:0 20px}header,.row,footer,.actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{font-weight:700;font-size:18px}header b{display:grid;place-items:center;background:#255fd5;color:white;border-radius:12px;width:39px;height:39px;font:700 26px/1 Arial}header span{margin-left:auto;color:#217567;background:#e2f2ec;border-radius:20px;font-size:13px;padding:4px 12px}h1{font-size:30px;margin:26px 0 4px;letter-spacing:.02em}p{margin:0;color:#556783}
+section{background:white;border:1px solid #dce3ef;border-radius:18px;margin:22px 0 14px;padding:24px 26px;box-shadow:0 10px 30px #26345808}
+.row{justify-content:space-between;padding:0 0 20px}.row+ .row{border-top:1px solid #e4ebf6;padding:20px 0}
+.row div{flex:1 1 250px;overflow-wrap:anywhere}h2{margin:0 0 3px;font-size:17px}.minor,small{color:#5c6e89;font-size:13px}
+button{border:1px solid #c7d4ec;background:#f5f8ff;color:#2456b9;padding:9px 16px;border-radius:9px;line-height:1.5;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer}button:disabled{opacity:.54;cursor:default}button:hover:enabled{background:#e8f0ff}button:focus-visible{outline:3px solid #90b7ff;outline-offset:3px}
+#save{background:#245fd5;color:white;border:none;min-height:43px}#save:hover:enabled{background:#1347aa}
+.summary{padding:14px 18px;border-radius:11px;background:#f2f6fc}#facts{font-weight:600;font-variant-numeric:tabular-nums}.actions{justify-content:flex-end;margin-top:20px}
+#status{overflow-wrap:anywhere;margin-top:13px;white-space:pre-line;font-size:14px;color:#315686}#status.error{color:#a72d32}#status.done{color:#107259}progress{width:100%;height:12px;accent-color:#2460d8;margin-top:18px}
+footer{justify-content:space-between;font-size:13px;color:#687689}.note{font-size:13px;color:#61718a;margin-top:6px}
+@media(max-width:540px){section{padding:18px}.row button{width:100%}h1{font-size:26px}}
+</style>
+</head>
+<body>
+<main>
+<header><b>Q</b> Qstamp 2.7 <span>仅在本机处理</span></header>
+<h1>把表情和设置带到新电脑</h1>
+<p>先从托盘退出 Qstamp，关闭管理页。选择原目录后即可生成完整的个人 ZIP。</p>
+<section>
+<div class="row"><div><h2>原程序目录</h2><p class="minor" id="rootName">选择原来放着启动文件和 Library 的文件夹。</p></div><button id="root">选择原程序目录</button></div>
+<div class="row"><div><h2>表情库</h2><p class="minor" id="libName">自动查找同级 Library。库在别处时可单独选择。</p></div><button id="lib">另选表情库</button></div>
+<div class="summary"><div id="facts">等你选择文件夹</div><div class="minor" id="prefs">包含面板、管理页、打包工具及使用说明。</div></div>
+<progress id="bar" hidden max="100" value="0"></progress>
+<div id="status" role="status">只读取原目录，不删除或更改原文件。</div>
+<div class="actions"><button hidden id="cancel">取消打包</button><button id="save" disabled>保存个人便携包</button></div>
+</section>
+<p class="note">个人包包含回收站中的表情，未加密。请保存到新文件，并妥善保管。打包后在新电脑完整解压，双击 Start.cmd 即可使用。</p>
+<footer><span>支持桌面版 Edge / Chrome</span><span>Windows · Portable</span></footer>
+</main>
+<script>
+'use strict';
+const bundle=__BUNDLE__;
+const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(id);
+const from64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const selfBytes=()=>enc.encode(dec.decode(from64(bundle.template)).replace('__BUN'+'DLE__',()=>JSON.stringify(bundle)));
+function need(ok,msg){if(!ok)throw Error(msg)}
+function say(msg,style=''){$('status').className=style;$('status').textContent=msg}
+const prefsList=[['Qstamp.hotkey.txt','快捷键'],['Qstamp.keep-window.txt','选图后保留窗口'],['Qstamp.display.txt','显示偏好'],['TrayIcon/tray.png','托盘图标']];
+async function maybe(dir,name,folder=false){
+ if(!dir)return null;
+ try{return folder?await dir.getDirectoryHandle(name):await (await dir.getFileHandle(name)).getFile()}
+ catch(e){if(e.name==='NotFoundError')return null;throw e}
+}
+async function bytes(file,max=128*1024*1024){
+ need(file.size<=max,'文件过大，请检查 '+file.name);
+ return new Uint8Array(await file.arrayBuffer())
+}
+async function sha(b){return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',b)),x=>x.toString(16).padStart(2,'0')).join('')}
+async function readPrefs(dir){
+ const out=[];
+ for(const [name,label] of prefsList){
+  const icon=name.includes('/');
+  let f=icon?await maybe(await maybe(dir,'TrayIcon',true),'tray.png'):await maybe(dir,name);
+  if(!icon&&!f)f=await maybe(dir,name.replace("Qstamp.","QFace."));
+  if(f)out.push({name,label,b:await bytes(f,icon?1048576:65536)})
+ }
+ return out
+}
+async function inspect(dir){
+ const f=await maybe(dir,'library.json');
+ if(!f)return null;
+ const index=await bytes(f),d=JSON.parse(dec.decode(index));
+ need(d&&d.version===1&&typeof d.rev==='string'&&d.rev&&Array.isArray(d.items)&&Array.isArray(d.groups),'无法读取表情库，请检查 library.json。');
+ const gids=new Set(),ids=new Set();
+ for(const g of d.groups){
+  need(g&&/^[a-f0-9-]{36}$/.test(g.id)&&!gids.has(g.id)&&typeof g.name==='string','分组索引异常。');gids.add(g.id)
+ }
+ for(const a of d.items){
+  need(a&&typeof a.id==='string'&&/^[0-9a-f]{64}$/.test(a.id)&&!ids.has(a.id)&&['png','gif','jpg','webp','bmp'].includes(a.ext)&&typeof a.name==='string'&&typeof a.tags==='string'&&Array.isArray(a.groups)&&a.groups.every(g=>gids.has(g)),'图片索引异常。');
+  ids.add(a.id)
+ }
+ const media=await maybe(dir,'media',true);
+ need(media||!d.items.length,'缺少 media 原图目录。');
+ return {dir,index,d,media,stamp:await sha(index)}
+}
+const crcTable=Uint32Array.from({length:256},(_,c)=>{
+ for(let i=0;i<8;i++)c=(c>>>1)^((c&1)?0xedb88320:0);return c>>>0
+});
+function crc32(b){let c=-1;for(let i=0;i<b.length;i++)c=crcTable[(c^b[i])&255]^(c>>>8);return (~c)>>>0}
+// Local files are individually bounded. ZIP64 is used for large offsets and entry counts.
+function packet(...parts){
+ let n=0;for(const p of parts)n+=typeof p==='number'?2:p.byteLength;
+ const buf=new Uint8Array(n),view=new DataView(buf.buffer);let pos=0;
+ for(const p of parts){
+  if(typeof p==='number'){view.setUint16(pos,p,true);pos+=2}
+  else{buf.set(p,pos);pos+=p.byteLength}
+ }
+ return buf
+}
+const u32=x=>packet(x,Math.floor(x/65536)),u64=x=>packet(u32(x),u32(Math.floor(x/4294967296)));
+function zipStream(stream,folder){
+ const cd=[],max=0xffffffff,dt=new Date(),date=((dt.getFullYear()-1980)<<9)|((dt.getMonth()+1)<<5)|dt.getDate(),time=(dt.getHours()<<11)|(dt.getMinutes()<<5)|(dt.getSeconds()>>1);
+ let pos=0;
+ async function send(b){await stream.write(b);pos+=b.byteLength}
+ return {
+  async add(path,b=new Uint8Array()){
+   const name=enc.encode(folder+'/'+path),offset=pos,big=pos>=max,extra=big?packet(1,8,u64(pos)):new Uint8Array();
+   const meta=packet(big?45:20,0x800,0,time,date,u32(crc32(b)),u32(b.length),u32(b.length),name.length);
+   await send(packet(u32(0x04034b50),meta,0,name));if(b.length)await send(b);
+   cd.push(packet(u32(0x02014b50),45,meta,extra.length,0,0,0,u32(path.endsWith('/')?16:0),u32(big?max:offset),name,extra))
+  },
+  async finish(){
+   const start=pos,n=cd.length;
+   for(let i=0;i<n;i+=1024)await send(packet(...cd.slice(i,i+1024)));
+   const size=pos-start,count=Math.min(n,65535);
+   if(start>=max||size>=max||n>=65535){
+    const off=pos;
+    await send(packet(u32(0x06064b50),u64(44),45,45,u32(0),u32(0),u64(n),u64(n),u64(size),u64(start)));
+    await send(packet(u32(0x07064b50),u32(0),u64(off),u32(1)))
+   }
+   await send(packet(u32(0x06054b50),0,0,count,count,u32(Math.min(max,size)),u32(Math.min(max,start)),0))
+  }
+ }
+}
+let originDir=null,source=null,prefs=[],busy=false,stop=false;
+function render(){
+ $('root').disabled=$('lib').disabled=busy;
+ $('save').disabled=busy||!source;
+ $('rootName').textContent=originDir?originDir.name:'可选择原目录，也可直接另选表情库。';
+ $('libName').textContent=source?source.dir.name+' / library.json':'自动查找同级 Library。库在别处时可单独选择。';
+ $('prefs').textContent=prefs.length?'已找到 '+prefs.map(p=>p.label).join('、'):'未选择或未找到个人设置，将使用默认值。';
+ $('facts').textContent=source?source.d.items.length+' 张原图（含回收站 '+source.d.items.filter(a=>a.trash).length+' 张）  ·  '+source.d.groups.length+' 个分组':'等你选择表情库'
+}
+async function pick(root){
+ if(busy)return;busy=true;render();
+ try{
+  const dir=await window.showDirectoryPicker({id:root?'qstamp-app':'qstamp-library',mode:'read'});
+  $('bar').hidden=true;source=null;
+  if(root){originDir=dir;prefs=[];prefs=await readPrefs(dir)}
+  const lib=root?(await maybe(dir,'Library',true)||dir):dir;
+  source=await inspect(lib);
+  say(source?'请核对表情数量。程序及以上数据将一起打包。':'未找到 library.json。请点「另选表情库」选择实际使用的库。',source?'':'error')
+ }catch(e){if(e.name!=='AbortError')say(e.message,'error')}
+ finally{busy=false;render()}
+}
+function checkStop(){if(stop)throw new DOMException('已取消','AbortError')}
+async function pack(dest,folder,src,settings,onprogress){
+ let stream;
+ try{
+  stream=await dest.createWritable();
+  const z=zipStream(stream,folder);
+  for(const [name,data] of Object.entries(bundle))if(name!=='template')await z.add(name,from64(data));
+  await z.add('MakePortable.html',selfBytes());await z.add('TrayIcon/');await z.add('Library/media/');
+  for(const p of settings)await z.add(p.name,p.b);
+  let i=0;
+  for(const a of src.d.items){
+   checkStop();
+   const name=a.id+'.'+a.ext,file=await maybe(src.media,name);
+   need(file,'缺少原图「'+a.name+'」 '+name);
+   const b=await bytes(file);
+   need(await sha(b)===a.id,'原图校验失败「'+a.name+'」 '+name);
+   await z.add('Library/media/'+name,b);
+   onprogress(++i,src.d.items.length)
+  }
+  checkStop();
+  const now=await maybe(src.dir,'library.json');
+  need(now&&await sha(await bytes(now))===src.stamp,'表情库已变化，请重新选择后再打包。');
+  await z.add('Library/library.json',src.index);await z.finish();checkStop();
+  $('cancel').hidden=true;
+  await stream.close();stream=null
+ }finally{if(stream)try{await stream.abort()}catch{}}
+}
+$('root').onclick=()=>pick(true);$('lib').onclick=()=>pick(false);
+$('cancel').onclick=()=>{stop=true;say('正在停止打包…')};
+$('save').onclick=async()=>{
+ if(busy||!source)return;
+ const folder='Qstamp-'+new Date().toISOString().replace(/\D/g,'').slice(0,14);
+ busy=true;stop=false;render();$('bar').hidden=true;
+ try{
+  const dest=await window.showSaveFilePicker({suggestedName:folder+'.zip',types:[{description:'Qstamp 个人便携包',accept:{'application/zip':['.zip']}}],excludeAcceptAllOption:true});
+  need(/\.zip$/i.test(dest.name),'请使用 .zip 扩展名。');
+  need(!(await dest.getFile()).size,'请另选一个新文件名，已有文件不会被覆盖。');
+  $('cancel').hidden=false;$('bar').hidden=false;$('bar').value=0;say('正在准备程序文件…');
+  await pack(dest,folder,source,prefs,(i,total)=>{
+   $('bar').value=Math.floor(99*i/total);say('正在校验并写入原图　'+i+' / '+total)
+  });
+  $('bar').value=100;say('已保存 '+dest.name+'。请将 ZIP 复制到新电脑，完整解压后双击 Start.cmd。','done')
+ }catch(e){
+  $('bar').hidden=true;
+  say(e.name==='AbortError'?'已取消保存。若留下空的 ZIP 文件，可将其删除。':'未生成完整便携包。'+e.message+' 若留下空文件，请勿使用。','error')
+ }finally{busy=false;$('cancel').hidden=true;render()}
+};
+window.onbeforeunload=e=>{if(busy){e.preventDefault();e.returnValue=''}};
+if(!window.showDirectoryPicker||!window.showSaveFilePicker||!crypto.subtle){
+ $('root').disabled=$('lib').disabled=true;say('请使用桌面版 Edge 或 Chrome 打开解压后的 MakePortable.html。','error')
+}
+</script>
+</body></html>

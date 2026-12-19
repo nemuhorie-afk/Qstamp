@@ -1,0 +1,14 @@
+# Personal libraries, preferences and exports
+Library/
+TrayIcon/
+Qstamp.*.txt
+*.eif
+*.zip
+*.exe
+*.pdb
+*.tmp
+*.part
+Thumbs.db
+.DS_Store
+__pycache__/
+QFace.*.txt
