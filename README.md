@@ -10,6 +10,11 @@ Windows 上的便携表情管理器。把旧版 QQ 导出的 `.eif` 表情包整
 
 > 本人没有任何编程技术，基于我本人的使用需求，全部软件由Chatgpt开发，本人无法回答任何关于编程技术细节的问题，如有疑问，可留言讨论后我去询问GPT或者自行询问自己的AI助手
 
+## Contributors · 贡献者
+
+- **[nemuhorie-afk](https://github.com/nemuhorie-afk)** — 提出需求、设计使用流程，在 Windows 上实测并反馈问题，负责项目发布。
+- **ChatGPT（Codex）** — AI 编程助手，负责程序设计与代码实现、协助排查问题、编写文档和打包。
+
 ## 快速开始
 
 1. 完整解压便携版 ZIP 到可写文件夹，双击 `Start.cmd`。首次启动在本机编译面板并创建空的 `Library`。
