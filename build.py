@@ -5,7 +5,7 @@ from pathlib import Path
 from zipfile import ZipFile, ZIP_DEFLATED
 
 ROOT = Path(__file__).resolve().parent
-FILES = ("Start.cmd", "Panel-2.8.cs", "Qstamp-2.8.html", "使用说明.txt")
+FILES = ('Start.cmd', 'Panel-3.1.2.cs', 'Qstamp-3.1.2.html', '使用说明.txt', '局域网同步说明-3.1.2.txt', 'TestSync.cmd', 'TestPreview.cmd')
 
 
 def encode(data):
@@ -22,7 +22,7 @@ def build():
     content = json.dumps(bundle, ensure_ascii=False, separators=(",", ":"))
     payload["MakePortable.html"] = template.replace("__BUNDLE__", content).encode("utf-8")
     (ROOT / "MakePortable.html").write_bytes(payload["MakePortable.html"])
-    output = ROOT / "Qstamp-2.8-Portable.zip"
+    output = ROOT / "Qstamp-3.1.2-Portable.zip"
     with ZipFile(output, "w", ZIP_DEFLATED) as archive:
         for name, data in payload.items():
             archive.writestr("Qstamp-Portable/" + name, data)
@@ -31,6 +31,21 @@ def build():
         if archive.testzip() is not None:
             raise ValueError("ZIP verification failed")
     print(output.name)
+
+    update = ROOT / "Qstamp-3.1.2-Update.zip"
+    with ZipFile(update, "w", ZIP_DEFLATED) as archive:
+        for name in ("Panel-3.1.2.cs", "Qstamp-3.1.2.html", "局域网同步说明-3.1.2.txt"):
+            archive.writestr(name, payload[name])
+        archive.writestr("更新说明-3.1.2.txt", (ROOT / "更新说明-3.1.2.txt").read_bytes())
+        archive.writestr("StartPanel-3.1.2.cmd", payload["Start.cmd"])
+        archive.writestr("MakePortable-3.1.2.html", payload["MakePortable.html"])
+        for kind, arg in (("Sync", "--sync-self-test"), ("Preview", "--preview-self-test")):
+            cmd = '@echo off\r\ncall "%~dp0StartPanel-3.1.2.cmd" ' + arg + '\r\n'
+            archive.writestr("Test" + kind + "-3.1.2.cmd", cmd.encode("ascii"))
+    with ZipFile(update) as archive:
+        if archive.testzip() is not None:
+            raise ValueError("Update ZIP verification failed")
+    print(update.name)
 
 
 if __name__ == "__main__":
