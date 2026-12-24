@@ -1,5 +1,13 @@
 # Qstamp 更新记录
 
+## [v3.1.3](https://github.com/nemuhorie-afk/Qstamp/releases/tag/v3.1.3) · 2026-12-24
+
+- 修复仅悬停预览、未点击表情时按全局快捷键隐藏面板可能误触发重新呼出、窗口跳动并丢失原聊天窗口关联的问题。
+- 改为按面板实际可见状态切换；隐藏时关闭放大预览，取消预览加载及待执行粘贴。
+- 保留全部既有表情管理、悬停预览、粘贴及局域网同步功能。作者已实机验证本次问题得到解决。
+- 若面板仍可见且已切换聊天窗口，先按一次快捷键隐藏，再按一次呼出以关联新窗口。
+- 升级时退出旧版，将 [增量更新包](https://github.com/nemuhorie-afk/Qstamp/releases/download/v3.1.3/Qstamp-3.1.3-Update.zip) 解压至原程序目录，运行 `StartPanel-3.1.3.cmd`；首次使用可下载 [完整便携版](https://github.com/nemuhorie-afk/Qstamp/releases/download/v3.1.3/Qstamp-3.1.3-Portable.zip)。旧版和个人数据保留。
+
 ## [v3.1.2](https://github.com/nemuhorie-afk/Qstamp/releases/tag/v3.1.2) · 2026-12-22
 
 ### 自 v2.8 累计更新
